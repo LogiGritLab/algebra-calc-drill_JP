@@ -539,6 +539,7 @@ let time10Count = 0;
 let time10Correct = 0;
 let startTime = 0;
 let timerId = null;
+let resultModalTimer = null;
 let elapsedSec = 0;
 
 // DOM
@@ -891,6 +892,7 @@ function startTimer() {
 }
 function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 function resetTime10() {
+  if (resultModalTimer) { clearTimeout(resultModalTimer); resultModalTimer = null; }
   stopTimer(); elapsedSec = 0; time10Count = 0; time10Correct = 0;
   updateProgressUI();
 }
@@ -1017,7 +1019,8 @@ function selectChoice(idx) {
     updateProgressUI();
     if (time10Count >= 10) {
       stopTimer();
-      setTimeout(showResultModal, 550);
+      if (resultModalTimer) clearTimeout(resultModalTimer);
+      resultModalTimer = setTimeout(showResultModal, 550);
     }
   }
 
@@ -1035,6 +1038,7 @@ function selectChoice(idx) {
 }
 
 function showResultModal() {
+  if (resultModalTimer) { clearTimeout(resultModalTimer); resultModalTimer = null; }
   playTone('fanfare');
   const sec = Number(elapsedSec.toFixed(1));
   const acc = Math.round((time10Correct / 10) * 100);
